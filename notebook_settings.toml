@@ -237,8 +237,8 @@ os.environ['CONDA_PREFIX'] = str(pathlib.Path(shutil.which('nctool')).parent.par
 #without a McStas installation:
 [requirements.mccodeantlr]
 description = "mccode-antlr (McStas without installing it)"
-pip = ["mccode-antlr"]
-conda = ["mccode-antlr"]
+pip = ["mccode-antlr>=0.38.1"]
+conda = ["mccode-antlr>=0.38.1"]
 
 [requirements.scipp]
 description = "scipp and plopp (data with units and uncertainties, and plots)"
