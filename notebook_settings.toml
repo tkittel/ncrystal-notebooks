@@ -153,15 +153,19 @@ pip = ["ipywidgets"]
 conda = ["ipywidgets"]
 
 # NCrystal's own packages are used for optional dependencies of NCrystal, so
-# NCrystal controls their versions. On conda-forge, ncrystal-extra has gemmi and
-# spglib, and only ncrystal-all also has ASE (and endf-parserpy).
+# NCrystal controls their versions. On conda-forge, ncrystal-extra has spglib
+# (and gemmi if NCrystal <= 4.4.6), and only ncrystal-all also has ASE (and
+# endf-parserpy).
 [requirements.cif]
-description = "CIF file support (gemmi, spglib)"
+description = "CIF file support (spglib, and for NCrystal <= 4.4.6 also gemmi)"
 pip = ["ncrystal[cif]"]
 conda = ["ncrystal-extra"]
 colab_setup = """
 #Avoid warnings later on Google Colab (cf. mctools/ncrystal#192):
-import gemmi
+try:
+    import gemmi  # only used by NCrystal <= 4.4.6
+except ImportError:
+    pass
 import spglib
 """
 
