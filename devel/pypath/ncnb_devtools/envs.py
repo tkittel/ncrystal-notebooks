@@ -283,11 +283,15 @@ def wheel_version( wheel ):
     #Wheel file names are NAME-VERSION-...:
     return pathlib.Path(wheel).name.split('-')[1]
 
+#The plugin manager (needed by plugins, which are installed without their
+#dependencies) has its own version numbers:
+_ncrystal_subdirs = ('ncrystal_core','ncrystal_python','ncrystal_pypluginmgr')
+
 def build_ncrystal_wheels( srcdir, wheeldir, *, log = None ):
-    """Build wheels of ncrystal-core and ncrystal-python from a local clone of
-    the NCrystal repository."""
+    """Build wheels of ncrystal-core, ncrystal-python and ncrystal-pypluginmgr
+    from a local clone of the NCrystal repository."""
     srcdir = pathlib.Path(srcdir).absolute()
-    for sub in ('ncrystal_core','ncrystal_python'):
+    for sub in _ncrystal_subdirs:
         if not ( srcdir / sub / 'pyproject.toml' ).is_file():
             raise EnvError(f'Not an NCrystal repository: {srcdir}')
     if wheeldir.exists():
@@ -295,13 +299,15 @@ def build_ncrystal_wheels( srcdir, wheeldir, *, log = None ):
     wheeldir.mkdir( parents = True )
     print_msg(f'Building NCrystal from {srcdir} (this takes a few minutes)',
               flush = True)
-    for sub in ('ncrystal_core','ncrystal_python'):
+    for sub in _ncrystal_subdirs:
         _run( [ sys.executable, '-m', 'pip', 'wheel', '-q', '--no-deps',
                 '-w', wheeldir, srcdir / sub ], log = log )
     wheels = sorted(wheeldir.glob('*.whl'))
-    if len(wheels) != 2:
-        raise EnvError(f'Expected 2 NCrystal wheels, got: {wheels}')
-    versions = { wheel_version(w) for w in wheels }
+    if len(wheels) != len(_ncrystal_subdirs):
+        raise EnvError(f'Expected {len(_ncrystal_subdirs)} NCrystal wheels,'
+                       f' got: {wheels}')
+    versions = { wheel_version(w) for w in wheels
+                 if not w.name.startswith('ncrystal_pypluginmgr-') }
     if len(versions) != 1:
         raise EnvError(f'Inconsistent versions of NCrystal wheels: {wheels}')
     return wheels

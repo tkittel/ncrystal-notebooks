@@ -90,6 +90,7 @@ class EnvSetup:
         self._wheels = None
         self._bases = {}
         self._overlays = {}
+        self._noverlays = 0
         #Environments can be requested from several threads (see run_batch):
         #each is created once, and conda environments one at a time (as they
         #share the package cache):
@@ -100,6 +101,13 @@ class EnvSetup:
     def _lock_for( self, key ):
         with self._lock:
             return self._locks.setdefault( key, threading.Lock() )
+
+    def _new_overlay_name( self ):
+        #Overlays are created under their own locks, so their numbers must
+        #be handed out under a shared lock:
+        with self._lock:
+            self._noverlays += 1
+            return f'overlay{self._noverlays - 1}'
 
     def _ncrystal_wheels( self ):
         with self._lock_for('wheels'):
@@ -137,8 +145,7 @@ class EnvSetup:
         okey = repr(req.overlay_key())
         with self._lock_for( 'overlay' + okey ):
             if okey not in self._overlays:
-                path = ( self.workdir / 'overlays'
-                         / f'overlay{len(self._overlays)}' )
+                path = self.workdir / 'overlays' / self._new_overlay_name()
                 ov = create_overlay( req, base, path,
                                      ncrystal_wheels = self._ncrystal_wheels(),
                                      log = self.log )
