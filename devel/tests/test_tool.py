@@ -536,6 +536,7 @@ def test_nbexec_restart_after_cell( tmp_path ):
     import sys
     pytest.importorskip('nbclient')
     pytest.importorskip('ipykernel')
+    pytest.importorskip('nbconvert')
     from ncnb_devtools.dirs import reporoot
     script = reporoot() / 'devel' / 'pypath' / 'ncnb_devtools' / '_nbexec.py'
     def make_nb( name, sources, restart_index ):

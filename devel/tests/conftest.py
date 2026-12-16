@@ -11,6 +11,18 @@ REPO = pathlib.Path(__file__).resolve().parent.parent.parent
 TOOL = REPO / 'devel' / 'bin' / 'ncnotebookdevtool'
 sys.path.insert( 0, str( REPO / 'devel' / 'pypath' ) )
 
+#With NCNB_TESTS_NO_SKIP=1 (set in CI), skipped tests are failures, so that
+#tests are never silently disabled (e.g. by a failed installation):
+@pytest.hookimpl( hookwrapper = True )
+def pytest_runtest_makereport():
+    outcome = yield
+    rep = outcome.get_result()
+    if rep.skipped and os.environ.get('NCNB_TESTS_NO_SKIP') == '1':
+        reason = ( rep.longrepr[2] if isinstance(rep.longrepr, tuple)
+                   else rep.longrepr )
+        rep.outcome = 'failed'
+        rep.longrepr = f'{reason} (a failure with NCNB_TESTS_NO_SKIP=1)'
+
 MINIMAL_TOML = '''
 [general]
 colab_condacolab = "condacolab<0.2"
