@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, windows-latest ]
+        os: [ ubuntu-latest, macos-latest, windows-latest ]
     name: Quick checks and tool tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     defaults:
