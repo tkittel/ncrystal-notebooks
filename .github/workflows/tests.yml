@@ -9,16 +9,11 @@ on:
 
 jobs:
 
+  #Only this job gates the notebook jobs, so that a missing runner on another
+  #OS (as happens for macOS) does not stop the notebooks on all OSes:
   checks:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ ubuntu-latest, macos-latest, windows-latest ]
-    name: Quick checks and tool tests (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        shell: bash
+    name: Quick checks and tool tests (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -32,6 +27,28 @@ jobs:
       run: python -m pip install pytest "ruff>=0.16.10,<0.17" nbclient nbconvert ipykernel
     - name: Lint the Python code and the notebooks
       run: python devel/bin/ncnotebookdevtool lint
+    - name: Tests of ncnotebookdevtool
+      env:
+        NCNB_TESTS_NO_SKIP: 1
+      run: python -m pytest -v devel/tests
+
+  tooltests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest, windows-latest ]
+    name: Tool tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.12'
+    - name: Install pytest, ruff, and the packages for running notebooks
+      run: python -m pip install pytest "ruff>=0.16.10,<0.17" nbclient nbconvert ipykernel
     - name: Tests of ncnotebookdevtool
       env:
         NCNB_TESTS_NO_SKIP: 1
